@@ -159,6 +159,9 @@ func normalizeAIDraftJSON(raw []byte) ([]byte, error) {
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return nil, err
 	}
+	if payload == nil {
+		return nil, fmt.Errorf("expected a JSON object")
+	}
 
 	decisions, err := normalizeDecisions(payload["decisions"])
 	if err != nil {
