@@ -253,7 +253,11 @@ func (OpenAICompatibleProvider) CompleteText(
 	if len(payload.Choices) == 0 {
 		return "", fmt.Errorf("ai response is empty")
 	}
-	return strings.TrimSpace(payload.Choices[0].Message.Content), nil
+	text := strings.TrimSpace(payload.Choices[0].Message.Content)
+	if text == "" {
+		return "", fmt.Errorf("ai response is empty")
+	}
+	return text, nil
 }
 
 type AnthropicProvider struct{}
@@ -318,8 +322,9 @@ func (AnthropicProvider) CompleteText(
 			text.WriteString(block.Text)
 		}
 	}
-	if text.Len() == 0 {
+	reply := strings.TrimSpace(text.String())
+	if reply == "" {
 		return "", fmt.Errorf("ai response is empty")
 	}
-	return strings.TrimSpace(text.String()), nil
+	return reply, nil
 }

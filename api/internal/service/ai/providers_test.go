@@ -179,6 +179,37 @@ func TestCompleteWithFallbackUsesNextProvider(t *testing.T) {
 	}
 }
 
+func TestCompleteWithFallbackSkipsBlankProviderReply(t *testing.T) {
+	blank := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/chat/completions":
+			_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"  \n"}}]}`))
+		case "/v1/messages":
+			_, _ = w.Write([]byte(`{"content":[{"type":"text","text":"  \n"}]}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer blank.Close()
+	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"from backup"}}]}`))
+	}))
+	defer backup.Close()
+
+	for _, kind := range []string{ProviderKindOpenAI, ProviderKindAnthropic} {
+		t.Run(kind, func(t *testing.T) {
+			chain := []ProviderConfig{
+				{Key: "primary", Kind: kind, BaseURL: blank.URL, APIKey: "test-key", Model: "test-model"},
+				{Key: "backup", Kind: ProviderKindOpenAI, BaseURL: backup.URL, APIKey: "test-key", Model: "test-model"},
+			}
+			got, used, err := completeWithFallback(context.Background(), chain, []Message{{Role: "user", Content: "hi"}}, CompletionOptions{})
+			if err != nil || got != "from backup" || used.Key != "backup" {
+				t.Fatalf("expected backup answer, got %q from %q (error: %v)", got, used.Key, err)
+			}
+		})
+	}
+}
+
 func TestNormalizeProvider(t *testing.T) {
 	valid := view.AIProviderItem{
 		ID:      " Grok ",
