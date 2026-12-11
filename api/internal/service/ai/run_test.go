@@ -42,6 +42,12 @@ func TestDecodeAIDraft(t *testing.T) {
 	}
 }
 
+func TestDecodeAIDraftRejectsNull(t *testing.T) {
+	if _, err := decodeAIDraft("```json\nnull\n```"); err == nil {
+		t.Fatal("expected an error for a null draft")
+	}
+}
+
 func TestDecodeAIDraftWrapsSingletonCollections(t *testing.T) {
 	out, err := decodeAIDraft(`{
 		"summary":"ok",
