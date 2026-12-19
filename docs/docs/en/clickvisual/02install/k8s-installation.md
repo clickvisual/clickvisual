@@ -12,7 +12,7 @@ You can directly refer to the official fluent bit website for deployment https:/
 - _time_
 - _log_
 
-[https://docs.fluentbit.io/manual/installation/kubernetes#installation](https://docs.fluentbit.io/manual/installation/kubernetes#installation)
+[https://docs.fluentbit.io/manual/installation/downloads/kubernetes#installation](https://docs.fluentbit.io/manual/installation/downloads/kubernetes#installation)
 
 Fluent Bit Kubernetes Daemonset 
 [https://github.com/fluent/fluent-bit-kubernetes-logging](https://github.com/fluent/fluent-bit-kubernetes-logging)
